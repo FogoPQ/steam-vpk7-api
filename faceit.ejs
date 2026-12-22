@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" type="text/css" href="/faceit.css">
+    <title>FACEIT Stats</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="profile-badge">
+      <img class="avatar" src="<%= avatarUrl %>" alt="Avatar" />
+      <div class="info">
+        <h2 class="nickname"><%= nickname %></h2>
+        <p class="stat-item">Level: <span><%= skillLevel ?? "N/A" %></span></p>
+        <p class="stat-item">
+          ELO: <span class="elo"><%= elo ?? "N/A" %></span>
+        </p>
+        <p class="stat-item">Registered: <span><%= activatedAt ?? "N/A" %></span></p>
+
+        <div class="location-row">
+          <p class="stat-item">Region: <span><%= region ?? "N/A" %></span></p>
+          <p class="stat-item">Country: <span><%= country ?? "N/A" %></span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="initial-info">
+      <h2 class="info-title">Информация:</h2>
+      <p class="stat-item">Matches: <span><%= matches ?? "N/A" %></span></p>
+      <p class="stat-item">
+        Wins: <span><%= wins ?? "N/A" %></span> 
+        (<span class="<%= Number(winRate) > 50 ? 'good' : 'low' %>"><%= winRate ?? "N/A" %>%</span>)
+      </p>
+      <p class="stat-item">
+        Average K/D: <span class="<%= Number(kdRatio) >= 1 ? 'good' : 'low' %>"><%= kdRatio ?? "N/A" %></span>
+      </p>
+      <p class="stat-item">Current Win Streak: <span><%= winStreak ?? "N/A" %></span></p>
+      <p class="stat-item">
+        Headshots: <span class="<%= Number(headshots) >= 50 ? 'good' : 'low' %>"><%= headshots ?? "N/A" %>%</span>
+      </p>
+    </div>
+
+    <div class="matches-card">
+      <p class="matches-summary">
+        Last 10 Matches: 
+        <span class="win-text"><%= last10Wins %>W</span> - 
+        <span class="loss-text"><%= last10Losses %>L</span>
+      </p>
+
+      <% recentMatches.forEach(match => { %>
+        <div class="match-row">
+          <div class="match-left">
+            <div>
+              <span class="<%= match.isWin ? 'win-text' : 'loss-text' %>">
+                <%= match.isWin ? 'WIN' : 'LOSS' %>
+              </span>
+              | <strong><%= match.map %></strong> (<%= match.score %>)
+            </div>
+            <span class="muted-text"><%= match.date %></span>
+          </div>
+
+          <div class="match-right">
+            <span class="kda-label">K - D - A</span>
+            <div><%= match.kills %> - <%= match.deaths %> - <%= match.assists %></div>
+            <span class="muted-text">HS: <%= match.headshots %>%</span>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="calculated-info">
+      <h2 class="info-title">Производные данные:</h2>
+      <p class="subtitle">(на основе 10 последних игр)</p>
+
+      <p class="stat-item">
+        Игры с K/D ≥ 1.0: <span><%= kdAboveOnePercent %>%</span>
+      </p>
+      <p class="stat-item">
+        KPR (убийств за раунд): <span><%= kpr %></span>
+      </p>
+      <p class="stat-item">
+        DPR (смертей за раунд): <span><%= dpr %></span>
+      </p>
+      <p class="stat-item">
+        KAPR (вклад в раундах): <span><%= kapr %></span>
+      </p>
+      <p class="stat-item">
+        Лучшая карта по победам: <span><%= bestMap %></span>
+      </p>
+    </div>
+
+    <div class="charts-grid" id="chartsGrid" data-charts='<%= JSON.stringify(chartsData) %>'>
+      <div class="chart-box">
+        <h3>Победы и поражения (10 матчей)</h3>
+        <div class="pie-wrapper">
+          <canvas id="winLossChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <h3>Средний K/D по картам</h3>
+        <canvas id="kdMapChart"></canvas>
+      </div>
+
+      <div class="chart-box">
+        <h3>Динамика K/D по матчам</h3>
+        <canvas id="kdTrendChart"></canvas>
+      </div>
+
+      <div class="chart-box">
+        <h3>Средние Kills и Deaths по картам</h3>
+        <canvas id="killsDeathsChart"></canvas>
+      </div>
+    </div>
+
+    <a href="/" class="back-btn">Вернуться к поиску</a>
+
+    <script src="/renderChartsFACEIT.js"></script>
+  </body>
+</html>
